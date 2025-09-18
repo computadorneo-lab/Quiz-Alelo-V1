@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio de Compras Alelo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Cores da identidade Alelo */
+        :root {
+            --alelo-green: #67B644; /* Verde principal */
+            --alelo-dark-green: #4F9035; /* Verde mais escuro para hover */
+            --alelo-blue: #0076B6; /* Azul */
+            --alelo-purple: #8B5BAA; /* Roxo */
+            --alelo-light-gray: #F0F0F0; /* Cinza claro */
+            --alelo-white: #FFFFFF;
+            --alelo-dark-text: #333333;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #F8F9FA; /* Fundo cinza suave */
+            color: var(--alelo-dark-text);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+
+        .game-container {
+            background-color: var(--alelo-white);
+            border-radius: 15px;
+            padding: 30px 40px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08); /* Sombra mais suave e moderna */
+            width: 90%;
+            max-width: 700px;
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Estilos da nova barra de progresso */
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background-color: #e9ecef;
+            border-radius: 12.5px;
+            overflow: hidden;
+            margin: 25px 0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            background-color: var(--alelo-green);
+            background-image: linear-gradient(to right, var(--alelo-dark-green), var(--alelo-green));
+            transition: width 0.5s ease-in-out;
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1em;
+            font-weight: 700;
+            color: var(--alelo-dark-text);
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .shopping-cart {
+            font-size: 35px;
+            position: absolute;
+            left: 0;
+            transition: left 0.5s ease-in-out;
+            transform: translateY(-50%);
+            top: 50%;
+        }
+
+        .alelo-hero {
+            font-size: 60px;
+            margin-bottom: 20px;
+            color: var(--alelo-green);
+        }
+
+        #start-aisle, #checkout {
+            position: absolute;
+            height: 100%;
+            width: 8px;
+            background-color: var(--alelo-purple);
+            z-index: 1;
+            border-radius: 4px;
+        }
+
+        #start-aisle {
+            left: 5px;
+        }
+
+        #checkout {
+            right: 5px;
+        }
+        
+        /* Emojis na barra de progresso */
+        .emoji-icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em; /* Tamanho maior para o emoji */
+            z-index: 2; /* Para garantir que fiquem acima da barra */
+        }
+
+        .person-emoji {
+            left: -30px; /* Posição à esquerda do início da barra */
+        }
+
+        .supermarket-emoji {
+            right: -30px; /* Posição à direita do final da barra */
+        }
+
+        h1, h2 {
+            margin: 15px 0;
+            color: var(--alelo-blue);
+            font-weight: 700; /* Negrito para os títulos */
+        }
+        
+        #question-container {
+            color: var(--alelo-purple);
+        }
+
+        #timer {
+            font-size: 2.2em;
+            font-weight: 700; /* Negrito */
+            color: var(--alelo-green);
+            margin-bottom: 25px;
+        }
+
+        .question-container {
+            text-align: left;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background-color: var(--alelo-light-gray);
+            padding: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            border: 1px solid var(--alelo-green);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); /* Sombra suave para as opções */
+            font-weight: 600; /* Texto das opções mais robusto */
+            color: var(--alelo-green);
+        }
+
+        .option:hover {
+            background-color: #E0FFE0;
+            transform: translateY(-2px);
+        }
+
+        .feedback {
+            font-weight: bold;
+            margin-top: 25px;
+            font-size: 1.1em;
+        }
+        
+        .correct {
+            color: var(--alelo-blue);
+        }
+
+        .incorrect {
+            color: #E74C3C;
+        }
+
+        .hidden {
+            display: none;
+        }
+        
+        button {
+            background-color: var(--alelo-green);
+            color: var(--alelo-white);
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 700; /* Negrito */
+            margin-top: 25px;
+            transition: background-color 0.3s, transform 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            background-color: var(--alelo-dark-green);
+            transform: translateY(-2px);
+        }
+        p {
+            color: var(--alelo-dark-text);
+        }
+
+        #summary {
+            margin-top: 20px;
+            line-height: 1.6;
+        }
+        #summary span {
+            font-weight: 700;
+        }
+        .correct-count { color: var(--alelo-green); }
+        .incorrect-count { color: #E74C3C; }
+
+        .developer-credit {
+            margin-top: 30px;
+            font-size: 0.9em;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container">
+    <div id="start-screen">
+        <span class="alelo-hero">💚</span>
+        <h1>Bora Alelo Lovers</h1>
+        <p>Olá, futuro especialista! Use seu conhecimento para encher o carrinho e finalizar a compra no supermercado no menor tempo possível.</p>
+        <button id="start-btn">Começar a Compra</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="timer">0:00</div>
+        <div class="progress-bar">
+            <span class="emoji-icon person-emoji">🏃‍♀️</span>
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-text" id="progress-text">0%</div>
+            <span class="emoji-icon supermarket-emoji">🛒</span>
+        </div>
+        <h2 id="question-container"></h2>
+        <div id="options-container" class="options-container"></div>
+        <div class="feedback" id="feedback-text"></div>
+        <button id="next-btn" class="hidden">Próxima Pergunta</button>
+    </div>
+
+    <div id="end-screen" class="hidden">
+        <span class="alelo-hero">🏆</span>
+        <h2>Desafio Concluído!</h2>
+        <p id="summary"></p>
+        <button onclick="window.location.reload()">Jogar Novamente</button>
+        <p class="developer-credit">Desenvolvido por Washington Tessari NeoHype</p>
+    </div>
+
+    <p class="developer-credit">Desenvolvido com carinho para Alelo.</p>
+</div>
+
+<script>
+    // Lista de perguntas e respostas
+    const questions = [
+        {
+            question: "Qual cartão Alelo é ideal para quem quer ter mais liberdade na hora de escolher seu vale-refeição ou vale-alimentação?",
+            options: ["Alelo Refeição", "Alelo Alimentação", "Alelo Multibenefícios", "Alelo Cultura"],
+            answer: "Alelo Multibenefícios"
+        },
+        {
+            question: "Como o Alelo Mob beneficia os colaboradores de uma empresa?",
+            options: ["Pagando contas de casa", "Ajudando com despesas de transporte", "Oferecendo descontos em restaurantes", "Dando acesso a eventos culturais"],
+            answer: "Ajudando com despesas de transporte"
+        },
+        {
+            question: "Além de ser aceito em supermercados, o Alelo Alimentação pode ser usado em qual outro tipo de estabelecimento?",
+            options: ["Lojas de eletrônicos", "Postos de combustível", "Apenas em restaurantes", "Padarias, açougues e hortifrútis"],
+            answer: "Padarias, açougues e hortifrútis"
+        },
+        {
+            question: "Qual o benefício do cartão Alelo que ajuda no controle da saúde e bem-estar, com acesso a consultas e medicamentos?",
+            options: ["Alelo Mobilidade", "Alelo Cultura", "Alelo Saúde", "Alelo Natal"],
+            answer: "Alelo Saúde"
+        },
+        {
+            question: "Para o que serve o Alelo Cultura?",
+            options: ["Para comprar roupas e acessórios", "Para viagens de lazer", "Para acesso a cinemas, teatros e shows", "Para pagar academia"],
+            answer: "Para acesso a cinemas, teatros e shows"
+        }
+    ];
+
+    // Variáveis do jogo
+    let currentQuestionIndex = 0;
+    let correctAnswers = 0;
+    let timer;
+    let startTime;
+
+    // Seleção de elementos do DOM
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const startBtn = document.getElementById('start-btn');
+    const timerDisplay = document.getElementById('timer');
+    const questionContainer = document.getElementById('question-container');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackText = document.getElementById('feedback-text');
+    const nextBtn = document.getElementById('next-btn');
+    const progressFill = document.getElementById('progress-fill');
+    const progressText = document.getElementById('progress-text');
+    const endScreen = document.getElementById('end-screen');
+    const summaryText = document.getElementById('summary');
+
+    // Função para iniciar o quiz
+    function startQuiz() {
+        startScreen.classList.add('hidden');
+        quizScreen.classList.remove('hidden');
+        currentQuestionIndex = 0;
+        correctAnswers = 0;
+        startTime = new Date();
+        startTimer();
+        displayQuestion();
+        updateProgressBar();
+    }
+
+    // Função para iniciar o cronômetro
+    function startTimer() {
+        timer = setInterval(() => {
+            const elapsedTime = new Date() - startTime;
+            const minutes = Math.floor(elapsedTime / 60000);
+            const seconds = Math.floor((elapsedTime % 60000) / 1000);
+            timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    // Função para exibir a pergunta
+    function displayQuestion() {
+        // Se todas as perguntas foram respondidas, termina o jogo
+        if (currentQuestionIndex >= questions.length) {
+            endGame();
+            return;
+        }
+
+        const questionData = questions[currentQuestionIndex];
+        questionContainer.textContent = questionData.question;
+        optionsContainer.innerHTML = '';
+        feedbackText.textContent = '';
+        nextBtn.classList.add('hidden');
+
+        // Cria os botões de opção
+        questionData.options.forEach(option => {
+            const button = document.createElement('button');
+            button.textContent = option;
+            button.classList.add('option');
+            button.onclick = () => checkAnswer(option, questionData.answer);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    // Função para verificar a resposta
+    function checkAnswer(selectedOption, correctAnswer) {
+        // Desabilita os botões para evitar cliques múltiplos
+        document.querySelectorAll('.option').forEach(btn => {
+            btn.disabled = true;
+        });
+
+        if (selectedOption === correctAnswer) {
+            feedbackText.textContent = "Acertou! ✅";
+            feedbackText.classList.remove('incorrect');
+            feedbackText.classList.add('correct');
+            correctAnswers++;
+        } else {
+            feedbackText.textContent = `Errou! A resposta certa era: ${correctAnswer} ❌`;
+            feedbackText.classList.remove('correct');
+            feedbackText.classList.add('incorrect');
+        }
+
+        nextBtn.classList.remove('hidden');
+    }
+
+    // Função para avançar para a próxima pergunta
+    function nextQuestion() {
+        currentQuestionIndex++;
+        updateProgressBar();
+        displayQuestion();
+    }
+
+    // Função para atualizar a barra de progresso
+    function updateProgressBar() {
+        const progress = (currentQuestionIndex / questions.length) * 100;
+        progressFill.style.width = `${progress}%`;
+        progressText.textContent = `${Math.round(progress)}%`;
+    }
+
+    // Função para finalizar o jogo
+    function endGame() {
+        clearInterval(timer);
+        quizScreen.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+
+        const elapsedTime = new Date() - startTime;
+        const minutes = Math.floor(elapsedTime / 60000);
+        const seconds = Math.floor((elapsedTime % 60000) / 1000);
+
+        summaryText.innerHTML = `
+            Parabéns, você finalizou o desafio de compras! <br>
+            Você acertou <span class="correct-count">${correctAnswers}</span> de <span class="total-count">${questions.length}</span> perguntas em <span class="time-taken">${minutes} minuto(s) e ${seconds} segundos</span>.
+        `;
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startQuiz);
+    nextBtn.addEventListener('click', nextQuestion);
+</script>
+
+</body>
+</html>
